@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Project Season 2026 — F1 Portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Titillium+Web:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dart.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { --bg:#0a0a0a; --carbon:#141414; --carbon-light:#1f1f1f; --red:#E10600; --red-bright:#FF1E1E; --white:#fff; --gray:#888; --green:#00E676; --vs-bg:#1e1e1e; --vs-sidebar:#252526; --vs-tab:#2d2d2d; }
+  * { box-sizing:border-box; }
+  body { font-family:'Titillium Web',sans-serif; background:var(--bg); color:var(--white); margin:0; overflow-x:hidden; }
+  .display { font-family:'Orbitron',sans-serif; }
+  .carbon-bg { background-color:#0a0a0a; background-image:repeating-linear-gradient(45deg,transparent,transparent 2px,rgba(255,255,255,0.02) 2px,rgba(255,255,255,0.02) 4px),repeating-linear-gradient(-45deg,transparent,transparent 2px,rgba(255,255,255,0.02) 2px,rgba(255,255,255,0.02) 4px); }
+  .racing-stripe { background:repeating-linear-gradient(90deg,var(--red) 0 40px,var(--white) 40px 80px); height:6px; }
+  #entrance { position:fixed; inset:0; z-index:200; background:#000; display:flex; align-items:center; justify-content:center; overflow:hidden; transition:opacity 1s ease-out; }
+  #entrance.hide { opacity:0; pointer-events:none; }
+  .phase { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; transition:opacity 0.4s ease; text-align:center; padding:0 24px; }
+  .phase.active { opacity:1; }
+  .elight { width:56px; height:56px; border-radius:50%; background:#1a0000; border:2px solid #2a0000; box-shadow:inset 0 4px 12px rgba(0,0,0,0.8); transition:all 0.15s; }
+  .elight.on { background:radial-gradient(circle at 30% 30%,#ff5050,#cc0000 60%,#660000); box-shadow:0 0 30px #ff0000,inset 0 4px 12px rgba(0,0,0,0.4); }
+  @keyframes espeed { 0%{transform:translateX(-100vw);opacity:0;} 10%{opacity:1;} 100%{transform:translateX(100vw);opacity:0;} }
+  .espeedline { position:absolute; height:2px; background:linear-gradient(90deg,transparent,var(--red),white,var(--red),transparent); animation:espeed 0.8s linear forwards; pointer-events:none; }
+  @keyframes glitch-shift { 0%,100%{transform:translate(0);} 20%{transform:translate(-3px,2px);} 40%{transform:translate(3px,-2px);} 60%{transform:translate(-2px,-3px);} 80%{transform:translate(2px,3px);} }
+  .glitch { position:relative; display:inline-block; }
+  .glitch::before,.glitch::after { content:attr(data-text); position:absolute; top:0; left:0; width:100%; }
+  .glitch::before { color:var(--red); animation:glitch-shift 0.3s infinite; z-index:-1; }
+  .glitch::after { color:cyan; animation:glitch-shift 0.3s infinite reverse; z-index:-2; }
+  @keyframes flicker { 0%,100%{opacity:1;} 47%{opacity:1;} 48%{opacity:0.85;} 49%{opacity:1;} }
+  .flicker { animation:flicker 5s infinite; }
+  .reveal { opacity:0; transform:translateY(40px); transition:opacity 0.8s cubic-bezier(0.16,1,0.3,1),transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  @keyframes marquee { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+  .marquee-track { display:flex; animation:marquee 28s linear infinite; white-space:nowrap; width:max-content; }
+  @keyframes speedline { 0%{transform:translateX(-100%);opacity:0;} 20%{opacity:1;} 100%{transform:translateX(110vw);opacity:0;} }
+  .speedline { position:absolute; height:1px; background:linear-gradient(90deg,transparent,var(--red),transparent); animation:speedline 3s linear infinite; pointer-events:none; }
+  @keyframes blink { 50%{opacity:0.3;} }
+  .live-dot { width:8px; height:8px; background:var(--green); border-radius:50%; animation:blink 1s infinite; box-shadow:0 0 8px var(--green); }
+  .btn-race { background:var(--red); color:white; padding:14px 32px; font-family:'Orbitron',sans-serif; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; transition:all 0.2s; clip-path:polygon(0 0,calc(100% - 12px) 0,100% 100%,12px 100%); display:inline-block; }
+  .btn-race:hover { background:var(--red-bright); box-shadow:0 0 30px rgba(225,6,0,0.5); }
+  .project-card { display:grid; grid-template-columns:1fr 1fr; background:var(--carbon); overflow:hidden; border:1px solid rgba(255,255,255,0.05); transition:all 0.4s cubic-bezier(0.16,1,0.3,1); }
+  .project-card:hover { border-color:var(--red); transform:translateY(-4px); box-shadow:0 20px 60px rgba(225,6,0,0.15); }
+  .project-card .photo { position:relative; min-height:400px; background-size:cover; background-position:center; overflow:hidden; }
+  .project-card .photo::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(225,6,0,0.25) 0%,rgba(10,10,10,0.85) 100%); }
+  .project-card .photo .badge { position:absolute; top:24px; left:24px; z-index:2; background:var(--red); color:black; padding:6px 14px; font-family:'Orbitron',sans-serif; font-weight:700; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; }
+  .project-card .photo .month { position:absolute; bottom:24px; left:24px; z-index:2; font-family:'Orbitron',sans-serif; }
+  .project-card .info { padding:48px; display:flex; flex-direction:column; justify-content:center; }
+  .project-card.reverse .photo { order:2; }
+  .project-card.reverse .info { order:1; }
+  .project-card-extended { display:flex; flex-direction:column; background:var(--carbon); overflow:hidden; border:1px solid rgba(255,255,255,0.05); transition:all 0.4s cubic-bezier(0.16,1,0.3,1); }
+  .project-card-extended:hover { border-color:var(--red); transform:translateY(-4px); box-shadow:0 20px 60px rgba(225,6,0,0.15); }
+  .card-top { display:grid; grid-template-columns:1fr 1fr; }
+  .code-proof { border-top:1px solid rgba(255,255,255,0.05); background:var(--vs-bg); }
+  .code-proof-header { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:var(--vs-tab); border-bottom:1px solid #1a1a1a; }
+  .code-proof-tabs { display:flex; gap:0; overflow-x:auto; }
+  .cpt { padding:8px 14px; background:transparent; color:#888; font-size:12px; font-family:'Titillium Web',sans-serif; border:none; cursor:pointer; border-right:1px solid #1a1a1a; transition:all 0.2s; white-space:nowrap; }
+  .cpt.active { background:var(--vs-bg); color:#fff; border-top:2px solid var(--red); padding-top:6px; }
+  .cpt:hover:not(.active) { color:#ccc; }
+  .code-proof-body { max-height:380px; overflow:auto; }
+  .code-proof-body pre { margin:0; padding:14px 18px; font-size:12px; line-height:1.6; font-family:'Consolas','Monaco',monospace; }
+  .code-proof-body .hljs { background:transparent !important; }
+  .code-panel { display:none; }
+  .code-panel.active { display:block; }
+  @media (max-width:768px) { .card-top{grid-template-columns:1fr;} .project-card{grid-template-columns:1fr;} .project-card .photo{min-height:260px;} .project-card.reverse .photo{order:1;} .project-card.reverse .info{order:2;} .project-card .info{padding:32px 24px;} .code-proof-body{max-height:300px;} .code-proof-body pre{font-size:11px; padding:10px 12px;} }
+  .podium-block { background:linear-gradient(180deg,var(--carbon-light),var(--carbon)); position:relative; border-top:3px solid var(--red); }
+  ::-webkit-scrollbar { width:8px; }
+  ::-webkit-scrollbar-track { background:var(--bg); }
+  ::-webkit-scrollbar-thumb { background:var(--red); }
+  .video-frame { position:relative; background:#000; border:1px solid rgba(255,255,255,0.08); overflow:hidden; }
+  .video-frame video { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; background:#000; }
+  .play-overlay { position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; cursor:pointer; background:rgba(0,0,0,0.3); transition:opacity 0.3s; }
+  .play-overlay.hidden { opacity:0; pointer-events:none; }
+  .play-btn { width:80px; height:80px; border-radius:50%; background:var(--red); display:flex; align-items:center; justify-content:center; box-shadow:0 0 40px rgba(225,6,0,0.6); transition:transform 0.2s; }
+  .play-overlay:hover .play-btn { transform:scale(1.1); }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after{animation:none !important; transition:none !important;} #entrance{display:none !important;} .reveal{opacity:1; transform:none;} }
+</style>
+</head>
+<body class="carbon-bg">
+
+<!-- ENTRANCE -->
+<div id="entrance">
+  <div class="phase" data-phase="0"><div class="text-xs uppercase tracking-[0.4em] text-gray-500 mb-6">// Pre-Season</div><div class="display font-black text-4xl md:text-7xl tracking-tight">FORMATION LAP</div><div class="text-sm text-gray-400 mt-6 tracking-widest uppercase">Preparing for the 2026 Season</div><div class="mt-12 flex gap-1"><div class="w-2 h-2 bg-[var(--red)]" style="animation:blink 0.6s infinite"></div><div class="w-2 h-2 bg-[var(--red)]" style="animation:blink 0.6s infinite 0.2s"></div><div class="w-2 h-2 bg-[var(--red)]" style="animation:blink 0.6s infinite 0.4s"></div></div></div>
+  <div class="phase" data-phase="1"><div class="text-xs uppercase tracking-[0.4em] text-gray-500 mb-8">// Starting Grid</div><div class="flex gap-3 md:gap-4 mb-10"><div class="elight"></div><div class="elight"></div><div class="elight"></div><div class="elight"></div><div class="elight"></div></div><div class="text-sm text-gray-400 tracking-widest uppercase">Awaiting Lights...</div></div>
+  <div class="phase" data-phase="2"><div class="text-xs uppercase tracking-[0.4em] text-[var(--red)] mb-6">// Race Start</div><div class="display font-black text-7xl md:text-9xl text-[var(--red)] glitch" data-text="GO!">GO!</div><div class="text-sm md:text-base text-white mt-6 tracking-widest uppercase">Lights out and away we go</div></div>
+  <div class="phase" data-phase="3"><div class="display font-black text-3xl md:text-5xl text-white tracking-tight"><span class="text-[var(--red)]">●</span> RACING INTO THE SEASON</div><div class="text-xs text-gray-500 mt-4 tracking-widest uppercase">3 Maps · 3 Projects · 1 Finish Line</div></div>
+  <div class="phase" data-phase="4"><div class="text-xs uppercase tracking-[0.4em] text-[var(--red)] mb-6">// Welcome to</div><div class="display font-black text-5xl md:text-8xl tracking-tight flicker">PROJECT<br><span class="text-[var(--red)]">SEASON</span> 2026</div><div class="text-sm text-gray-400 mt-8 tracking-widest uppercase">Kelas 9D · Semester 1</div></div>
+  <button id="skipBtn" class="absolute bottom-8 right-8 text-xs text-gray-600 hover:text-white uppercase tracking-widest transition border border-gray-800 hover:border-gray-600 px-4 py-2">Skip Intro →</button>
+  <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-900"><div id="introProgress" class="h-full bg-[var(--red)]" style="width:0%; transition:width 0.3s linear;"></div></div>
+</div>
+
+<!-- HEADER -->
+<header class="border-b border-white/10 bg-black/80 backdrop-blur sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3"><div class="w-2 h-8 bg-[var(--red)]"></div><span class="display font-bold tracking-widest text-sm">PROJECT / GP 2026</span></div>
+    <nav class="hidden lg:flex gap-5 text-xs uppercase tracking-widest">
+      <a href="#calendar" class="hover:text-[var(--red)] transition">Calendar</a>
+      <a href="#grid" class="hover:text-[var(--red)] transition">Grid</a>
+      <a href="#it" class="hover:text-[var(--red)] transition">IT</a>
+      <a href="#demo" class="hover:text-[var(--red)] transition">Demo</a>
+      <a href="#diniyah" class="hover:text-[var(--red)] transition">Diniyah</a>
+      <a href="#english" class="hover:text-[var(--red)] transition">English</a>
+      <a href="#podium" class="hover:text-[var(--red)] transition">Podium</a>
+    </nav>
+    <div class="flex items-center gap-2 text-xs"><span class="live-dot"></span><span class="text-[var(--gray)] uppercase tracking-widest hidden sm:inline">Live</span></div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="relative min-h-screen flex flex-col justify-center overflow-hidden py-20">
+  <div class="absolute inset-0 pointer-events-none">
+    <div class="speedline" style="top:12%;width:220px;animation-delay:0s;"></div>
+    <div class="speedline" style="top:28%;width:320px;animation-delay:1.2s;"></div>
+    <div class="speedline" style="top:55%;width:180px;animation-delay:2.4s;"></div>
+    <div class="speedline" style="top:72%;width:280px;animation-delay:0.7s;"></div>
+    <div class="speedline" style="top:88%;width:200px;animation-delay:1.8s;"></div>
+  </div>
+  <div class="max-w-7xl mx-auto px-6 w-full relative">
+    <div class="grid md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_340px] gap-10 items-center">
+      <div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-10 text-xs uppercase tracking-[0.3em] text-[var(--gray)]">
+          <span>Kelas 9D — Semester 1</span><span class="w-8 h-px bg-[var(--gray)]"></span><span>TA 2026 / 2027</span><span class="w-8 h-px bg-[var(--gray)]"></span><span class="text-[var(--red)]">3 Maps · 3 Projects</span>
+        </div>
+        <h1 class="display font-black text-5xl md:text-7xl lg:text-8xl leading-[0.85] tracking-tight flicker">PROJECT<br><span class="text-[var(--red)]">SEASON</span> 2026</h1>
+        <p class="mt-8 text-lg md:text-2xl max-w-2xl text-white/70 leading-relaxed">Tiga project favorit dari tiga mapel — IT, Diniyah, dan English — balapan dari Agustus sampai garis finish perpulangan 19 Desember 2026.</p>
+        <div class="flex flex-wrap gap-4 mt-12"><a href="#calendar" class="btn-race">Lihat Race Calendar</a><a href="#grid" class="px-8 py-3.5 border border-white/20 hover:border-[var(--red)] hover:text-[var(--red)] transition display font-bold text-sm tracking-widest uppercase">Meet The Grid</a></div>
+      </div>
+      <div class="relative mx-auto md:mx-0 md:ml-auto w-[240px] sm:w-[280px] lg:w-[340px]">
+        <div class="absolute -inset-3 border border-[var(--red)]/40 clip-path-[polygon(12px_0,100%_0,100%_calc(100%-12px),calc(100%-12px)_100%,0_100%,0_12px)]"></div>
+        <div class="relative aspect-[4/5] overflow-hidden border border-white/10 bg-[var(--carbon)]">
+          <img src="FotoProfil.jpeg" alt="Foto profil Erlangga" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-5">
+            <div class="text-[10px] uppercase tracking-[0.25em] text-[var(--red)]">Driver Profile</div>
+            <div class="display font-black text-xl text-white mt-1">ERLANGGA</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-20 grid grid-cols-2 md:grid-cols-4 gap-px bg-white/10">
+      <div class="bg-[var(--carbon)] p-5"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Subjects</div><div class="display font-bold text-lg mt-1">3 Mapel</div></div>
+      <div class="bg-[var(--carbon)] p-5"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Projects</div><div class="display font-bold text-lg mt-1">3 Laporan</div></div>
+      <div class="bg-[var(--carbon)] p-5"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Season</div><div class="display font-bold text-lg mt-1">Okt – Des</div></div>
+      <div class="bg-[var(--carbon)] p-5"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Finish Line</div><div class="display font-bold text-lg text-[var(--red)] mt-1">19 Des 2026</div></div>
+    </div>
+  </div>
+  <div class="absolute bottom-0 left-0 right-0 racing-stripe"></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="bg-[var(--red)] py-3 overflow-hidden border-y border-black/40">
+  <div class="marquee-track display font-bold text-black text-sm tracking-widest uppercase">
+    <span class="px-8">// PROJECT SEASON 2026</span><span class="px-8">★</span><span class="px-8">// IT — DINIYAH — ENGLISH</span><span class="px-8">★</span><span class="px-8">// FINISH LINE 19 DEC 2026</span><span class="px-8">★</span><span class="px-8">// LIGHTS OUT AND AWAY WE GO</span><span class="px-8">★</span><span class="px-8">// PROJECT SEASON 2026</span><span class="px-8">★</span><span class="px-8">// IT — DINIYAH — ENGLISH</span><span class="px-8">★</span><span class="px-8">// FINISH LINE 19 DEC 2026</span><span class="px-8">★</span><span class="px-8">// LIGHTS OUT AND AWAY WE GO</span><span class="px-8">★</span>
+  </div>
+</div>
+
+<!-- RACE CALENDAR -->
+<section id="calendar" class="py-32 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="reveal mb-16">
+      <div class="text-xs uppercase tracking-[0.3em] text-[var(--red)] mb-4">// 01 — Race Calendar</div>
+      <h2 class="display font-black text-5xl md:text-6xl">THE <span class="text-[var(--red)]">CIRCUIT</span></h2>
+      <p class="mt-4 text-white/60 max-w-2xl">Perjalanan semester ini dijadiin satu sirkuit. Tiap project punya posisi sendiri di track — IT di ujung, Diniyah di tengah, English di awal. Garis finish = perpulangan 19 Desember 2026.</p>
+    </div>
+    <div class="reveal relative bg-[var(--carbon)] p-4 md:p-8 border border-white/5">
+      <div class="flex flex-wrap gap-6 mb-4 text-xs uppercase tracking-widest">
+        <div class="flex items-center gap-2"><div class="w-3 h-3 bg-[var(--red)] rounded-full"></div><span>Project Marker</span></div>
+        <div class="flex items-center gap-2"><div class="w-4 h-3" style="background:repeating-linear-gradient(90deg,white 0 4px,black 4px 8px);"></div><span>Finish Line</span></div>
+        <div class="flex items-center gap-2"><div class="w-3 h-3 bg-white rounded-full"></div><span>Progress</span></div>
+      </div>
+      <svg viewBox="0 0 1240 500" class="w-full h-auto" preserveAspectRatio="xMidYMid meet">
+        <defs><pattern id="checker" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="black"/><rect width="8" height="8" fill="white"/><rect x="8" y="8" width="8" height="8" fill="white"/></pattern><linearGradient id="trackGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="rgba(225,6,0,0.15)" /><stop offset="50%" stop-color="rgba(225,6,0,0.35)" /><stop offset="100%" stop-color="rgba(225,6,0,0.6)" /></linearGradient></defs>
+        <path id="trackPath" d="M 60,350 L 60,200 Q 60,80 180,80 L 420,80 Q 540,80 560,200 L 560,300 Q 580,420 700,420 L 940,420 Q 1080,420 1100,300 L 1100,200 Q 1100,80 1180,80" fill="none" stroke="url(#trackGrad)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M 60,350 L 60,200 Q 60,80 180,80 L 420,80 Q 540,80 560,200 L 560,300 Q 580,420 700,420 L 940,420 Q 1080,420 1100,300 L 1100,200 Q 1100,80 1180,80" fill="none" stroke="white" stroke-width="2" stroke-dasharray="10 14" opacity="0.4" />
+        <g transform="translate(60,350)"><circle r="6" fill="white"/><text x="-12" y="5" text-anchor="end" fill="white" font-family="Orbitron" font-weight="700" font-size="13">SEASON START</text><text x="-12" y="22" text-anchor="end" fill="#888" font-family="Orbitron" font-size="11" letter-spacing="2">SEP 2026</text></g>
+        <g transform="translate(300,80)"><circle r="14" fill="none" stroke="#E10600" stroke-width="2" opacity="0.5"><animate attributeName="r" values="14;28;14" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite"/></circle><circle r="12" fill="#E10600" stroke="white" stroke-width="3"/><text x="0" y="-35" text-anchor="middle" fill="white" font-family="Orbitron" font-weight="900" font-size="16">ENGLISH</text><text x="0" y="-55" text-anchor="middle" fill="#E10600" font-family="Orbitron" font-weight="700" font-size="12" letter-spacing="3">14 AUG 2026</text></g>
+        <g transform="translate(560,250)"><circle r="14" fill="none" stroke="#E10600" stroke-width="2" opacity="0.5"><animate attributeName="r" values="14;28;14" dur="2s" repeatCount="indefinite" begin="0.6s"/><animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite" begin="0.6s"/></circle><circle r="12" fill="#E10600" stroke="white" stroke-width="3"/><text x="0" y="-35" text-anchor="middle" fill="white" font-family="Orbitron" font-weight="900" font-size="16">DINIYAH</text><text x="0" y="-55" text-anchor="middle" fill="#E10600" font-family="Orbitron" font-weight="700" font-size="12" letter-spacing="3">10 AUG 2026</text></g>
+        <g transform="translate(1100,200)"><circle r="14" fill="none" stroke="#E10600" stroke-width="2" opacity="0.5"><animate attributeName="r" values="14;28;14" dur="2s" repeatCount="indefinite" begin="1.2s"/><animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite" begin="1.2s"/></circle><circle r="12" fill="#E10600" stroke="white" stroke-width="3"/><text x="22" y="0" fill="white" font-family="Orbitron" font-weight="900" font-size="16">IT</text><text x="22" y="18" fill="#E10600" font-family="Orbitron" font-weight="700" font-size="12" letter-spacing="3">DEC 2026</text></g>
+        <g transform="translate(1180,80)"><rect x="-8" y="-40" width="16" height="80" fill="url(#checker)"/><text x="20" y="-10" fill="white" font-family="Orbitron" font-weight="900" font-size="15">FINISH</text><text x="20" y="10" fill="#E10600" font-family="Orbitron" font-weight="700" font-size="13" letter-spacing="2">19 DEC</text><text x="20" y="28" fill="#888" font-family="Orbitron" font-size="10" letter-spacing="2">PERPULANGAN</text></g>
+        <circle r="5" fill="white"><animateMotion dur="18s" repeatCount="indefinite" rotate="auto"><mpath href="#trackPath"/></animateMotion></circle>
+        <circle r="10" fill="white" opacity="0.2"><animateMotion dur="18s" repeatCount="indefinite" rotate="auto"><mpath href="#trackPath"/></animateMotion></circle>
+      </svg>
+      <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-px bg-white/10">
+        <div class="bg-[var(--bg)] p-4"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Lap 1</div><div class="display font-bold mt-1">English</div><div class="text-xs text-[var(--red)]">14 Agustus 2026</div></div>
+        <div class="bg-[var(--bg)] p-4"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Lap 2</div><div class="display font-bold mt-1">Diniyah</div><div class="text-xs text-[var(--red)]">10 Agustus 2026</div></div>
+        <div class="bg-[var(--bg)] p-4"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Lap 3</div><div class="display font-bold mt-1">IT</div><div class="text-xs text-[var(--red)]">Desember</div></div>
+        <div class="bg-[var(--bg)] p-4"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Finish</div><div class="display font-bold mt-1 text-[var(--red)]">19 Des</div><div class="text-xs text-[var(--gray)]">Perpulangan</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE GRID -->
+<section id="grid" class="py-32 bg-[var(--carbon)] relative">
+  <div class="absolute top-0 left-0 right-0 racing-stripe opacity-50"></div>
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="reveal mb-16">
+      <div class="text-xs uppercase tracking-[0.3em] text-[var(--red)] mb-4">// 02 — The Grid</div>
+      <h2 class="display font-black text-5xl md:text-6xl">THE <span class="text-[var(--red)]">GRID</span></h2>
+      <p class="mt-4 text-white/60 max-w-2xl">Tiga mobil di grid start. Tiap project beda mapel, beda bulan eksekusi — tapi satu destinasi: garis finish 19 Desember.</p>
+    </div>
+
+    <!-- IT — SAFAR APP (with code proof) -->
+    <article id="it" class="project-card-extended reveal mb-px">
+      <div class="card-top">
+        <div class="photo" style="background-image:url('https://z-cdn-media.chatglm.cn/files/fff3aa8a-f9c4-4ac7-8921-a33939725b52.jpg?auth_key=1896270675-d1a103c36eaa42458d4c0f2ca374d7d0-0-b248c2c7a058122fee1df63304f345b5');min-height:400px;position:relative;background-size:cover;background-position:center;overflow:hidden;">
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(225,6,0,0.25) 0%,rgba(10,10,10,0.85) 100%);"></div>
+          <div style="position:absolute;top:24px;left:24px;z-index:2;background:var(--red);color:black;padding:6px 14px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;">IT</div>
+          <div style="position:absolute;bottom:24px;left:24px;z-index:2;font-family:'Orbitron',sans-serif;">
+            <div class="text-[10px] uppercase tracking-widest text-white/60">Lap 3 — Ujung Track</div>
+            <div class="text-2xl font-black text-white">UJI KOM · SELASA</div>
+          </div>
+        </div>
+        <div class="info" style="padding:48px;display:flex;flex-direction:column;justify-content:center;">
+          <div class="text-xs uppercase tracking-widest text-[var(--red)] mb-3">// Project 03 — Information Technology</div>
+          <h3 class="display font-black text-3xl md:text-4xl mb-4">SAFAR APP</h3>
+          <p class="text-white/70 leading-relaxed mb-6">Aplikasi Flutter untuk bantu traveler nemuin destinasi wisata alam terbaik Indonesia — pantai, gunung berapi, danau — lengkap dengan info lokasi, harga tiket, fasilitas, jam operasional. Dibuat saat uji kom hari Selasa.</p>
+          <div class="grid grid-cols-2 gap-px bg-white/10 mb-6">
+            <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Framework</div><div class="font-bold text-sm mt-1">Flutter (Dart)</div></div>
+            <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Platform</div><div class="font-bold text-sm mt-1">Android</div></div>
+            <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Konteks</div><div class="font-bold text-sm mt-1">Uji Kom — Selasa</div></div>
+            <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Author</div><div class="font-bold text-sm mt-1">Erlangga / 9D</div></div>
+          </div>
+          <ul class="space-y-2 text-sm text-white/70">
+            <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> Search destinasi wisata alam Indonesia</li>
+            <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> Detail: lokasi, harga tiket, fasilitas, jam buka</li>
+            <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> UI greeting "Halo, Traveler"</li>
+            <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> Filter kategori: Pantai, Gunung, Danau</li>
+          </ul>
+          <div class="mt-6"><a href="#demo" class="text-sm text-[var(--red)] hover:text-white transition display font-bold tracking-widest uppercase">→ Lihat App Demo</a></div>
+        </div>
+      </div>
+      <!-- Code proof -->
+      <div class="code-proof">
+        <div class="code-proof-header">
+          <div class="flex items-center gap-3"><div class="flex gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500/70"></span><span class="w-3 h-3 rounded-full bg-yellow-500/70"></span><span class="w-3 h-3 rounded-full bg-green-500/70"></span></div><span class="text-xs text-[var(--gray)] uppercase tracking-widest display">// Bukti Pengerjaan — Source Code</span></div>
+          <span class="text-xs text-[var(--gray)] hidden sm:inline">Dart · Flutter</span>
+        </div>
+        <div class="code-proof-tabs">
+          <button class="cpt active" data-cfile="home">home_screen.dart</button>
+          <button class="cpt" data-cfile="main">main.dart</button>
+          <button class="cpt" data-cfile="model">destination.dart</button>
+          <button class="cpt" data-cfile="data">destinations_data.dart</button>
+        </div>
+        <div class="code-proof-body">
+          <div class="code-panel active" id="cpanel-home"><pre><code class="language-dart">import 'package:flutter/material.dart';
+import '../models/destination.dart';
+import '../data/destinations_data.dart';
+import '../widget/destination_card.dart';
+import 'detail_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State&lt;HomeScreen&gt; createState() =&gt; _HomeScreenState();
+}
+
+class _HomeScreenState extends State&lt;HomeScreen&gt; {
+  String _selectedCategory = 'Semua';
+  String _searchQuery = '';
+
+  final List&lt;String&gt; _categories = [
+    'Semua', 'Pantai', 'Gunung', 'Danau', 'Air Terjun'
+  ];
+
+  List&lt;Destination&gt; get _filtered {
+    return destinationsData.where((dest) {
+      final matchesCategory =
+          _selectedCategory == 'Semua' ||
+          dest.category == _selectedCategory;
+      final matchesSearch = dest.name
+          .toLowerCase()
+          .contains(_searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    }).toList();
+  }
+
+  Widget _buildHomeTab() {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Halo, Traveler!',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Mau jelajah alam mana hari ini?',
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              decoration: InputDecoration(
+                hintText: 'Cari destinasi...',
+                prefixIcon: const Icon(Icons.search),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                filled: true,
+                fillColor: Colors.grey[100],
+              ),
+              onChanged: (value) {
+                setState(() {
+                  _searchQuery = value;
+                });
+              },
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 40,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: _categories.length,
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChip(
+                      label: Text(_categories[index]),
+                      selected: _selectedCategory ==
+                          _categories[index],
+                      onSelected: (selected) {
+                        setState(() {
+                          _selectedCategory =
+                              _categories[index];
+                        });
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: ListView.builder(
+                itemCount: _filtered.length,
+                itemBuilder: (context, index) {
+                  final dest = _filtered[index];
+                  return DestinationCard(
+                    destination: dest,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =&gt;
+                              DetailScreen(destination: dest),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(body: _buildHomeTab());
+  }
+}</code></pre></div>
+          <div class="code-panel" id="cpanel-main"><pre><code class="language-dart">import 'package:flutter/material.dart';
+import 'screen/splash_screen.dart';
+import 'theme/app_theme.dart';
+
+void main() {
+  runApp(const SafarApp());
+}
+
+class SafarApp extends StatelessWidget {
+  const SafarApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Safar App',
+      theme: AppTheme.lightTheme,
+      debugShowCheckedModeBanner: false,
+      home: const SplashScreen(),
+    );
+  }
+}</code></pre></div>
+          <div class="code-panel" id="cpanel-model"><pre><code class="language-dart">class Destination {
+  final String name;
+  final String location;
+  final String category;
+  final String description;
+  final String imageUrl;
+  final int ticketPrice;
+  final double rating;
+  final List&lt;String&gt; facilities;
+  final String openHours;
+
+  const Destination({
+    required this.name,
+    required this.location,
+    required this.category,
+    required this.description,
+    required this.imageUrl,
+    required this.ticketPrice,
+    required this.rating,
+    required this.facilities,
+    required this.openHours,
+  });
+}</code></pre></div>
+          <div class="code-panel" id="cpanel-data"><pre><code class="language-dart">import '../models/destination.dart';
+
+final List&lt;Destination&gt; destinationsData = [
+  Destination(
+    name: 'Danau Batur',
+    location: 'Kintamani, Bali',
+    category: 'Danau',
+    description: 'Danau vulkanik terbesar di Bali dengan '
+        'pemandangan Gunung Batur yang memukau.',
+    imageUrl: 'https://example.com/danau-batur.jpg',
+    ticketPrice: 30000,
+    rating: 4.7,
+    facilities: ['Parkir', 'Toilet', 'Warung', 'Camping'],
+    openHours: '07.00 - 18.00',
+  ),
+  Destination(
+    name: 'Gunung Bromo',
+    location: 'Probolinggo, Jawa Timur',
+    category: 'Gunung',
+    description: 'Gunung berapi aktif dengan sunrise terbaik '
+        'dan lautan pasir yang ikonik.',
+    imageUrl: 'https://example.com/gunung-bromo.jpg',
+    ticketPrice: 50000,
+    rating: 4.9,
+    facilities: ['Parkir', 'Toilet', 'Guide', 'Jeep Tour'],
+    openHours: '03.00 - 17.00',
+  ),
+  Destination(
+    name: 'Pantai Pink',
+    location: 'Labuan Bajo, NTT',
+    category: 'Pantai',
+    description: 'Pantai dengan pasir berwarna pink langka, '
+        'salah satu dari tujuh di dunia.',
+    imageUrl: 'https://example.com/pantai-pink.jpg',
+    ticketPrice: 150000,
+    rating: 4.8,
+    facilities: ['Boat', 'Snorkeling', 'Toilet'],
+    openHours: '06.00 - 17.00',
+  ),
+  // ... lebih banyak destinasi
+];</code></pre></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Diniyah -->
+    <article id="diniyah" class="project-card reverse reveal mb-px">
+      <div class="photo" style="background:linear-gradient(135deg,rgba(225,6,0,0.55),#141414 70%),linear-gradient(45deg,#1f1f1f,#0a0a0a);">
+        <div class="badge">Diniyah</div>
+        <div class="month"><div class="text-[10px] uppercase tracking-widest text-white/60">Lap 2 — Tengah Track</div><div class="text-2xl font-black text-white">10 AGUSTUS 2026</div></div>
+        <video controls preload="metadata" style="position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;background:#000;">
+          <source src="Diniyah.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="info">
+        <div class="text-xs uppercase tracking-widest text-[var(--red)] mb-3">// Project 02 — Diniyah</div>
+        <h3 class="display font-black text-3xl md:text-4xl mb-4">KULTUM AQIDAH — HARI AKHIR</h3>
+        <p class="text-white/70 leading-relaxed mb-6">This Aqidah Kultum discusses the journey of the human spirit after worldly life. The material focuses on the throes of death, the trials of the grave in the <em>Barzakh</em> realm, the Day of Resurrection, and the Judgment at <em>Mahsyar</em>. The project aims to strengthen faith in the Hereafter and motivate the congregation to increase their righteous deeds as preparation for death.</p>
+        <div class="grid grid-cols-2 gap-px bg-white/10 mb-6">
+          <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Topik</div><div class="font-bold text-sm mt-1">Aqidah Hari Akhir</div></div>
+          <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Format</div><div class="font-bold text-sm mt-1">Kultum</div></div>
+          <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Fokus</div><div class="font-bold text-sm mt-1">Hari Akhir</div></div>
+          <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Tujuan</div><div class="font-bold text-sm mt-1">Memperkuat Iman</div></div>
+        </div>
+        <ul class="space-y-2 text-sm text-white/70">
+          <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> Sakaratul maut dan perjalanan roh</li>
+          <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> Ujian kubur di alam Barzakh</li>
+          <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> Hari Kebangkitan dan Mahsyar</li>
+          <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> Motivasi memperbanyak amal saleh</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- English -->
+    <article id="english" class="project-card reveal">
+      <div class="photo" style="background:#000;">
+        <div class="badge">English</div>
+        <div class="month"><div class="text-[10px] uppercase tracking-widest text-white/60">Lap 1 — Awal Track</div><div class="text-2xl font-black text-white">14 AGUSTUS 2026</div></div>
+        <video controls preload="metadata" style="position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;background:#000;">
+          <source src="English.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="info">
+        <div class="text-xs uppercase tracking-widest text-[var(--red)] mb-3">// Project 01 — English</div>
+        <h3 class="display font-black text-3xl md:text-4xl mb-4">IELTS SPEAKING TEST</h3>
+        <p class="text-white/70 leading-relaxed mb-6">This English project simulates an <strong>IELTS Speaking Test</strong> focusing on the topic of <strong>Family</strong>. The project includes several questions about family members, relationships, daily activities, and personal experiences. Through this activity, I practiced speaking English spontaneously, expressing opinions, and answering questions clearly and confidently.</p>
+        <div class="grid grid-cols-2 gap-px bg-white/10 mb-6">
+          <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Format</div><div class="font-bold text-sm mt-1">Speaking Test</div></div>
+          <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Topic</div><div class="font-bold text-sm mt-1">Family</div></div>
+          <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Skills</div><div class="font-bold text-sm mt-1">Speaking & Opinion</div></div>
+          <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Level</div><div class="font-bold text-sm mt-1">IELTS Speaking</div></div>
+        </div>
+        <ul class="space-y-2 text-sm text-white/70">
+          <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> Family members and relationships</li>
+          <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> Daily family activities</li>
+          <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> Personal experiences with family</li>
+          <li class="flex gap-3"><span class="text-[var(--red)] font-bold">→</span> Expressing opinions clearly and confidently</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- APP DEMO -->
+<section id="demo" class="py-32 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="reveal mb-16">
+      <div class="text-xs uppercase tracking-[0.3em] text-[var(--red)] mb-4">// 03 — Onboard Camera</div>
+      <h2 class="display font-black text-5xl md:text-6xl">APP <span class="text-[var(--red)]">DEMO</span></h2>
+      <p class="mt-4 text-white/60 max-w-2xl">Screen recording Safar App berjalan langsung — direkam saat uji kom hari Selasa.</p>
+    </div>
+    <div class="reveal grid md:grid-cols-12 gap-8">
+      <div class="md:col-span-8">
+        <div class="video-frame">
+          <div class="absolute top-0 left-0 right-0 z-20 flex justify-between items-center px-4 py-2 bg-gradient-to-b from-black/90 to-transparent pointer-events-none">
+            <div class="flex items-center gap-2 text-xs uppercase tracking-widest"><span class="live-dot"></span><span class="text-[var(--red)] font-bold display">ONBOARD CAM</span></div>
+            <div class="text-xs text-[var(--gray)] uppercase tracking-widest hidden sm:block">SESSION: UJI KOM · SELASA</div>
+          </div>
+          <div class="absolute top-10 left-0 w-5 h-5 border-t-2 border-l-2 border-[var(--red)] z-20 pointer-events-none"></div>
+          <div class="absolute top-10 right-0 w-5 h-5 border-t-2 border-r-2 border-[var(--red)] z-20 pointer-events-none"></div>
+          <div class="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-[var(--red)] z-20 pointer-events-none"></div>
+          <div class="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-[var(--red)] z-20 pointer-events-none"></div>
+          <video id="safarDemo" controls poster="https://z-cdn-media.chatglm.cn/files/fff3aa8a-f9c4-4ac7-8921-a33939725b52.jpg?auth_key=1896270675-d1a103c36eaa42458d4c0f2ca374d7d0-0-b248c2c7a058122fee1df63304f345b5">
+            <source src="VideoRecord.mp4" type="video/mp4">
+          </video>
+          <div id="playOverlay" class="play-overlay">
+            <div class="text-center">
+              <div class="play-btn mx-auto mb-4"><svg width="28" height="28" viewBox="0 0 24 24" fill="white"><polygon points="6,4 20,12 6,20"/></svg></div>
+              <div class="text-sm text-white uppercase tracking-widest display font-bold">Play Demo</div>
+              <div class="text-xs text-white/50 mt-1">Screen Recording — Safar App</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 grid grid-cols-3 gap-px bg-white/10">
+          <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Session</div><div class="display font-bold text-sm mt-1">Uji Kom</div></div>
+          <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">Hari</div><div class="display font-bold text-sm mt-1">Selasa</div></div>
+          <div class="bg-[var(--bg)] p-3"><div class="text-[10px] uppercase tracking-widest text-[var(--gray)]">App</div><div class="display font-bold text-sm mt-1">Safar v1.0</div></div>
+        </div>
+      </div>
+      <div class="md:col-span-4 flex flex-col justify-center">
+        <div class="text-xs uppercase tracking-[0.3em] text-[var(--red)] mb-4">// About Safar App</div>
+        <h3 class="display font-black text-3xl mb-6">SAFAR APP</h3>
+        <p class="text-white/70 leading-relaxed mb-6">Safar App adalah aplikasi Flutter yang membantu pengguna menemukan destinasi wisata alam terbaik di Indonesia. Dari pantai, gunung berapi, hingga danau — lengkap dengan info lokasi, harga tiket, fasilitas, jam operasional, dan perencanaan perjalanan.</p>
+        <p class="text-white/50 text-sm leading-relaxed mb-8">Dibuat oleh Erlangga (9D) saat uji kom hari Selasa sebagai project IT semester 1.</p>
+        <div class="space-y-3 mb-8">
+          <div class="flex gap-3 items-center"><div class="w-2 h-2 bg-[var(--red)]"></div><span class="text-sm text-white/70">Framework: Flutter (Dart)</span></div>
+          <div class="flex gap-3 items-center"><div class="w-2 h-2 bg-[var(--red)]"></div><span class="text-sm text-white/70">Platform: Android</span></div>
+          <div class="flex gap-3 items-center"><div class="w-2 h-2 bg-[var(--red)]"></div><span class="text-sm text-white/70">Konteks: Uji Kom — Selasa</span></div>
+          <div class="flex gap-3 items-center"><div class="w-2 h-2 bg-[var(--red)]"></div><span class="text-sm text-white/70">Author: Erlangga — 9D</span></div>
+        </div>
+        <div class="border-t border-white/10 pt-6">
+          <div class="text-xs uppercase tracking-widest text-[var(--gray)] mb-3">Destinations Featured</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="text-xs px-3 py-1 bg-[var(--bg)] border border-white/10">Danau Batur</span>
+            <span class="text-xs px-3 py-1 bg-[var(--bg)] border border-white/10">Gunung Bromo</span>
+            <span class="text-xs px-3 py-1 bg-[var(--bg)] border border-white/10">Pantai Pink</span>
+            <span class="text-xs px-3 py-1 bg-[var(--bg)] border border-white/10">+ more</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PODIUM -->
+<section id="podium" class="py-32 bg-[var(--carbon)] relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="reveal mb-16">
+      <div class="text-xs uppercase tracking-[0.3em] text-[var(--red)] mb-4">// 04 — Final Standings</div>
+      <h2 class="display font-black text-5xl md:text-6xl">SEASON <span class="text-[var(--red)]">RESULT</span></h2>
+      <p class="mt-4 text-white/60 max-w-2xl">Semua project kelar sebelum garis finish 19 Desember.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6 mb-16 items-end">
+      <div class="podium-block pt-8 pb-12 px-6 reveal md:mt-16 text-center">
+        <div class="display font-black text-7xl text-white/25 mb-4">P2</div>
+        <div class="text-xs uppercase tracking-widest text-[var(--gray)] mb-2">Mapel</div>
+        <div class="display font-bold text-2xl mb-6">ENGLISH</div>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between border-b border-white/10 pb-2"><span class="text-[var(--gray)]">Tanggal</span><span class="display">14 Ags 2026</span></div>
+          <div class="flex justify-between border-b border-white/10 pb-2"><span class="text-[var(--gray)]">Output</span><span class="display">IELTS Speaking</span></div>
+          <div class="flex justify-between"><span class="text-[var(--gray)]">Status</span><span class="text-[var(--red)]">Selesai</span></div>
+        </div>
+      </div>
+      <div class="podium-block pt-8 pb-12 px-6 reveal text-center relative">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[var(--red)] text-black px-3 py-1 display font-bold text-xs tracking-widest uppercase">Winner</div>
+        <div class="display font-black text-8xl text-[var(--red)] mb-4">P1</div>
+        <div class="text-xs uppercase tracking-widest text-[var(--gray)] mb-2">Mapel</div>
+        <div class="display font-bold text-3xl mb-6">IT</div>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between border-b border-white/10 pb-2"><span class="text-[var(--gray)]">Bulan</span><span class="display text-[var(--red)]">Des 2026</span></div>
+          <div class="flex justify-between border-b border-white/10 pb-2"><span class="text-[var(--gray)]">Output</span><span class="display text-[var(--red)]">Safar App (Flutter)</span></div>
+          <div class="flex justify-between"><span class="text-[var(--gray)]">Status</span><span class="text-[var(--red)]">Selesai</span></div>
+        </div>
+      </div>
+      <div class="podium-block pt-8 pb-12 px-6 reveal md:mt-16 text-center">
+        <div class="display font-black text-7xl text-white/25 mb-4">P3</div>
+        <div class="text-xs uppercase tracking-widest text-[var(--gray)] mb-2">Mapel</div>
+        <div class="display font-bold text-2xl mb-6">DINIYAH</div>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between border-b border-white/10 pb-2"><span class="text-[var(--gray)]">Tanggal</span><span class="display">10 Ags 2026</span></div>
+          <div class="flex justify-between border-b border-white/10 pb-2"><span class="text-[var(--gray)]">Output</span><span class="display">Aqidah Kultum</span></div>
+          <div class="flex justify-between"><span class="text-[var(--gray)]">Status</span><span class="text-[var(--red)]">Selesai</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal grid md:grid-cols-3 gap-px bg-white/10">
+      <div class="bg-[var(--carbon)] p-8"><div class="text-xs uppercase tracking-widest text-[var(--red)] mb-3">Takeaway #1</div><h4 class="display font-bold text-xl mb-3">Skill beda, mindset sama</h4><p class="text-sm text-white/70 leading-relaxed">Bikin app Flutter, menyampaikan kultum Aqidah, dan simulasi IELTS — semuanya butuh riset dan latihan.</p></div>
+      <div class="bg-[var(--carbon)] p-8"><div class="text-xs uppercase tracking-widest text-[var(--red)] mb-3">Takeaway #2</div><h4 class="display font-bold text-xl mb-3">Deadline bikin fokus</h4><p class="text-sm text-white/70 leading-relaxed">Garis finish 19 Des bikin semua project harus kelar tepat waktu.</p></div>
+      <div class="bg-[var(--carbon)] p-8"><div class="text-xs uppercase tracking-widest text-[var(--red)] mb-3">Takeaway #3</div><h4 class="display font-bold text-xl mb-3">Safar = benang merah</h4><p class="text-sm text-white/70 leading-relaxed">Tema "safar/perjalanan" muncul di 3 project beda mapel — nyambungin agama, teknologi, dan bahasa.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DRIVER -->
+<section id="driver" class="py-32 bg-[var(--carbon)] relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="reveal grid md:grid-cols-12 gap-12 items-center">
+      <div class="md:col-span-5">
+        <div class="text-xs uppercase tracking-[0.3em] text-[var(--red)] mb-4">// 05 — Driver Profile</div>
+        <h2 class="display font-black text-5xl md:text-6xl mb-8">THE<br><span class="text-[var(--red)]">DRIVER</span></h2>
+        <div class="bg-[var(--bg)] border-l-2 border-[var(--red)] p-6">
+          <div class="flex items-start gap-4">
+            <div class="w-16 h-16 bg-[var(--red)] flex items-center justify-center display font-black text-2xl text-black shrink-0">E</div>
+            <div><div class="text-xs uppercase tracking-widest text-[var(--gray)]">Student / Driver</div><div class="display font-bold text-2xl">Erlangga</div><div class="text-sm text-[var(--gray)] mt-1">Kelas 9D — Semester 1</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="md:col-span-7 space-y-6 text-lg text-white/80 leading-relaxed">
+        <p>Website ini dokumentasi digital project-project favoritku sepanjang semester 1 kelas 9. Tema Formula 1 karena <span class="text-[var(--red)] font-semibold">musim balapan = musim sekolah</span> — ada kalender, ada persiapan, ada pit stop, ada garis finish.</p>
+        <p>Tiga project beda mapel aku treat kayak tiga lap di satu sirkuit: <span class="text-white">English di awal</span> (14 Agustus), <span class="text-white">Diniyah di tengah</span> (10 Agustus), <span class="text-white">IT di ujung</span> (Des — Safar App, dikerjain pas uji kom Selasa). Semua harus kelar sebelum <span class="text-[var(--red)]">garis finish perpulangan 19 Desember 2026</span>.</p>
+        <p>Tema "safar" (perjalanan) jadi benang merah — Diniyah bahas seerah perjalanan Nabi, English nulis cerita perjalanan personal, IT bikin app wisata perjalanan Indonesia. <span class="text-[var(--red)]">Lights out, and away we go.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="py-12 border-t border-white/10">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="racing-stripe mb-8"></div>
+    <div class="flex flex-col md:flex-row justify-between gap-6 items-start">
+      <div><div class="display font-black text-2xl mb-2">PROJECT <span class="text-[var(--red)]">SEASON 2026</span></div><div class="text-sm text-[var(--gray)]">Erlangga — Kelas 9D Semester 1 · IT · Diniyah · English</div></div>
+      <div class="text-xs text-[var(--gray)] uppercase tracking-widest md:text-right"><div>Dibuat dengan Flutter Theme + Tailwind CSS</div><div class="mt-1">F1 Theme — Finish: 19 Dec 2026</div></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const entrance=document.getElementById('entrance');const phases=document.querySelectorAll('.phase');const skipBtn=document.getElementById('skipBtn');const progressBar=document.getElementById('introProgress');let skipped=false,entranceDone=false;
+  function wait(ms){return new Promise(r=>setTimeout(r,ms));}
+  function showPhase(n){phases.forEach((p,i)=>p.classList.toggle('active',i===n));}
+  function setProgress(p){progressBar.style.width=p+'%';}
+  function spawnSpeedlines(count,duration){for(let i=0;i<count;i++){setTimeout(()=>{if(skipped)return;const line=document.createElement('div');line.className='espeedline';line.style.top=Math.random()*100+'%';line.style.width=(80+Math.random()*350)+'px';line.style.animationDuration=(duration+Math.random()*0.4)+'s';entrance.appendChild(line);setTimeout(()=>line.remove(),1500);},i*25);}}
+  async function runIntro(){document.body.style.overflow='hidden';setProgress(8);showPhase(0);await wait(2500);if(skipped)return;setProgress(15);showPhase(1);await wait(500);const lights=document.querySelectorAll('.phase[data-phase="1"] .elight');lights.forEach((light,i)=>{setTimeout(()=>{if(skipped)return;light.classList.add('on');setProgress(15+(i+1)*10);},i*1000);});await wait(lights.length*1000+1000);if(skipped)return;setProgress(70);lights.forEach(l=>l.classList.remove('on'));showPhase(2);await wait(2500);if(skipped)return;setProgress(82);showPhase(3);spawnSpeedlines(45,0.7);await wait(3000);if(skipped)return;setProgress(95);showPhase(4);spawnSpeedlines(15,1.2);await wait(3000);if(skipped)return;setProgress(100);await wait(500);finishIntro();}
+  function finishIntro(){entrance.classList.add('hide');setTimeout(()=>{entrance.style.display='none';document.body.style.overflow='';entranceDone=true;observeReveals();setInterval(spawnMainSpeedline,700);},1000);}
+  skipBtn.addEventListener('click',()=>{skipped=true;finishIntro();});
+  setTimeout(runIntro,200);
+  function observeReveals(){const observer=new IntersectionObserver((entries)=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}});},{threshold:0.1});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));}
+  document.querySelectorAll('a[href^="#"]').forEach(anchor=>{anchor.addEventListener('click',e=>{const href=anchor.getAttribute('href');if(href.length>1){e.preventDefault();const t=document.querySelector(href);if(t)t.scrollIntoView({behavior:'smooth'});}});});
+  function spawnMainSpeedline(){if(!entranceDone)return;const hero=document.querySelector('section');if(!hero)return;const line=document.createElement('div');line.className='speedline';line.style.top=Math.random()*100+'%';line.style.width=(100+Math.random()*250)+'px';line.style.animationDuration=(1.8+Math.random()*1.8)+'s';line.style.animationIterationCount='1';hero.appendChild(line);setTimeout(()=>line.remove(),4000);}
+  const safarVideo=document.getElementById('safarDemo');const playOverlay=document.getElementById('playOverlay');
+  playOverlay.addEventListener('click',()=>{const hasSource=safarVideo.querySelector('source');if(hasSource&&hasSource.src){safarVideo.play();}else{const note=document.createElement('div');note.style.cssText='position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(225,6,0,0.9);color:white;padding:10px 20px;font-size:12px;text-transform:uppercase;letter-spacing:2px;font-family:Orbitron;z-index:30;';note.textContent='⚠ Tambahkan file video di tag <source>';safarVideo.parentElement.appendChild(note);setTimeout(()=>note.remove(),3000);}});
+  safarVideo.addEventListener('play',()=>playOverlay.classList.add('hidden'));
+  safarVideo.addEventListener('pause',()=>playOverlay.classList.remove('hidden'));
+  const codeTabs=document.querySelectorAll('.cpt');const codePanels=document.querySelectorAll('.code-panel');
+  codeTabs.forEach(tab=>{tab.addEventListener('click',()=>{const target=tab.dataset.cfile;codeTabs.forEach(t=>t.classList.toggle('active',t.dataset.cfile===target));codePanels.forEach(p=>p.classList.toggle('active',p.id==='cpanel-'+target));});});
+  document.querySelectorAll('pre code').forEach(block=>{hljs.highlightElement(block);});
+</script>
+
+</body>
+</html>
